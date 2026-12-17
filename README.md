@@ -156,7 +156,7 @@ The Actions workflow is **manual-only**. One run builds Linux and Windows packag
 The workflow deliberately does **not** create a GitHub Release or rebuild packages when a version tag is pushed. This lets you test both exact artifacts before publishing them and avoids spending a second Actions run for the same binaries.
 
 1. Open **Actions → Build NEXUS LAB Host App (manual) → Run workflow** and select `main`.
-2. Choose `all` for a fresh two-platform build, or `linux` / `windows` to rebuild only one platform.
+2. Choose `all` for a fresh two-platform build, or `linux` / `windows` to build only that platform. The selected value controls the matrix itself, so unselected jobs are not created.
 3. Wait for the selected job(s) to finish successfully. Each successful job uploads its platform ZIP and checksum file.
 4. Download the artifacts from the workflow run summary, verify the checksums, and test installation, Start Hosting, LAN guest joining, screen sharing and clean shutdown on both operating systems.
 5. After both packages pass acceptance testing, create a GitHub Release manually and attach the two Host App ZIPs plus `SHA256SUMS-linux.txt` and `SHA256SUMS-windows.txt`.
