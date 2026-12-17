@@ -1,10 +1,8 @@
-name: Build NEXUS LAB Host App
+name: Build NEXUS LAB Host App (manual)
 
+# One manual run builds both packages. Releases are created manually after both have been tested.
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "host-v*"
 
 permissions:
   contents: read
@@ -175,38 +173,5 @@ jobs:
             build/host/SHA256SUMS-${{ matrix.target }}.txt
           if-no-files-found: error
           retention-days: 30
-
-  release:
-    name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/host-v')
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Download Linux and Windows packages
-        uses: actions/download-artifact@v8
-        with:
-          pattern: NEXUS-LAB-Host-*-x86_64
-          path: release-assets
-          merge-multiple: true
-
-      - name: Verify release inputs and generate combined SHA-256 list
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s release-assets/NEXUS-LAB-Host-linux-x86_64.zip
-          test -s release-assets/NEXUS-LAB-Host-windows-x86_64.zip
-          cd release-assets
-          sha256sum NEXUS-LAB-Host-*-x86_64.zip > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          name: NEXUS LAB Host ${{ github.ref_name }}
-          generate_release_notes: true
-          files: |
-            release-assets/NEXUS-LAB-Host-linux-x86_64.zip
-            release-assets/NEXUS-LAB-Host-windows-x86_64.zip
-            release-assets/SHA256SUMS.txt
+          # The Host App ZIP is already compressed; avoid wasting runner CPU recompressing it.
+          compression-level: 0
