@@ -109,7 +109,10 @@ Build each native target on that target's OS. PyInstaller is not a cross-compile
 python3 -m venv .venv-host-build
 source .venv-host-build/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r server/requirements.lock -r packaging/requirements-build.txt pytest==8.4.2
+# Keep the hash-locked runtime requirements in their own pip transaction.
+python -m pip install --require-hashes -r server/requirements.lock
+# PyInstaller/cryptography build tools and pytest are pinned separately from the runtime lock.
+python -m pip install -r packaging/requirements-build.txt pytest==8.4.2
 python -m pytest -q \
   tests/test_nexus_host_companion_packaged.py \
   tests/test_nexus_web_host_companion.py \
@@ -130,7 +133,10 @@ sha256sum build/host/NEXUS-LAB-Host-linux-x86_64.zip
 py -3.11 -m venv .venv-host-build
 .\.venv-host-build\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -r server\requirements.lock -r packaging\requirements-build.txt pytest==8.4.2
+# Keep the hash-locked runtime requirements in their own pip transaction.
+python -m pip install --require-hashes -r server\requirements.lock
+# PyInstaller/cryptography build tools and pytest are pinned separately from the runtime lock.
+python -m pip install -r packaging\requirements-build.txt pytest==8.4.2
 python -m pytest -q tests\test_nexus_host_companion_packaged.py tests\test_nexus_web_host_companion.py tests\test_nexus_host_app.py tests\test_nexus_host_process.py tests\test_nexus_lan_https.py tests\test_build_nexus_host_bundle.py
 python scripts\build_nexus_host_runtime.py --target windows
 python scripts\build_nexus_host_bundle.py --target windows --website-url "https://kzlca.github.io/nexus-lab/"
