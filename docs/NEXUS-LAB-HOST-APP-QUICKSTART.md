@@ -2,6 +2,8 @@
 
 The standalone Host App is a separate host-only application. It starts the LAN coordinator, the host computer's local worker, the certificate setup page and the loopback Host Companion. It does not include the Godot game client or a game installer; players use the browser game.
 
+**New to installation?** Follow the complete [NEXUS LAB Host App installation guide](INSTALLING-NEXUS-LAB-HOST.md). It shows how to verify and extract the release ZIP, install on Linux or Windows, launch for the first time, connect guests, upgrade and uninstall without deleting personal data.
+
 ## Host
 
 1. Download the ZIP for the host computer's operating system and extract it.
@@ -27,7 +29,7 @@ Allow inbound TCP ports `8000` (public CA setup) and `8787` (HTTPS coordinator) 
 
 ## Runtime requirements
 
-The standalone Host App bundles its own Python runtime, Tk GUI dependencies, coordinator/worker dependencies and TLS certificate library. Target computers do not need Python, pip, Tkinter or OpenSSL installed. The host does need a supported 64-bit Linux or Windows desktop and permission to listen on the two private-network ports.
+The standalone Host App bundles its own Python runtime, Tk GUI dependencies, coordinator/worker dependencies and TLS certificate library. Target computers do not need Python, pip, Tkinter or OpenSSL installed. The host does need a supported 64-bit Linux or Windows desktop and permission to listen on the two private-network ports. When the operating system asks, allow inbound access on the trusted **Private** network only; never expose the host ports to Public networks or the Internet.
 
 ## Build standalone Host App packages
 
