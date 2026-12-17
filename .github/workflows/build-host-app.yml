@@ -7,7 +7,11 @@ on:
       - "host-v*"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: nexus-lab-host-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -16,17 +20,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Build on the older supported Ubuntu baseline so the Linux bundle
+          # has a broader glibc compatibility range than an Ubuntu 24.04 build.
           - target: linux
-            os: ubuntu-24.04
+            os: ubuntu-22.04
           - target: windows
             os: windows-2022
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -34,22 +42,31 @@ jobs:
             server/requirements.lock
             packaging/requirements-build.txt
 
-      - name: Install build and test dependencies
+      # IMPORTANT: requirements.lock contains hashes. Keep it in its own pip
+      # transaction; mixing unhashed build/test requirements here makes pip
+      # enforce hash-checking on those packages too.
+      - name: Install hash-locked runtime dependencies
         shell: bash
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r server/requirements.lock -r packaging/requirements-build.txt pytest==8.4.2
+          python -m pip install --require-hashes -r server/requirements.lock
+
+      - name: Install pinned build and test tools
+        shell: bash
+        run: |
+          python -m pip install -r packaging/requirements-build.txt pytest==8.4.2
+
+      - name: Check dependency consistency and platform
+        shell: bash
+        run: |
+          python -m pip check
+          python -c "import platform, sys; print('Python:', sys.version); print('Platform:', platform.platform()); print('Machine:', platform.machine())"
+          python -c "import tkinter, fastapi, uvicorn, cryptography, PyInstaller, pytest; print('Tkinter and build/runtime imports: OK')"
 
       - name: Run Host App tests
         shell: bash
         run: |
-          python -m pytest -q \
-            tests/test_nexus_host_companion_packaged.py \
-            tests/test_nexus_web_host_companion.py \
-            tests/test_nexus_host_app.py \
-            tests/test_nexus_host_process.py \
-            tests/test_nexus_lan_https.py \
-            tests/test_build_nexus_host_bundle.py
+          python -m pytest -q             tests/test_nexus_host_companion_packaged.py             tests/test_nexus_web_host_companion.py             tests/test_nexus_host_app.py             tests/test_nexus_host_process.py             tests/test_nexus_lan_https.py             tests/test_build_nexus_host_bundle.py
 
       - name: Build frozen runtime
         shell: bash
@@ -58,29 +75,99 @@ jobs:
       - name: Build standalone Host App ZIP
         shell: bash
         run: |
-          python scripts/build_nexus_host_bundle.py \
-            --target "${{ matrix.target }}" \
-            --website-url 'https://kzlca.github.io/nexus-lab/'
+          python scripts/build_nexus_host_bundle.py             --target "${{ matrix.target }}"             --website-url 'https://kzlca.github.io/nexus-lab/'
 
-      - name: Verify ZIP and write checksum
+      - name: Verify package layout, runtime manifest, privacy and checksum
         shell: bash
         run: |
           python - <<'PY'
-          from pathlib import Path
-          import hashlib, zipfile
+          from pathlib import Path, PurePosixPath
+          import hashlib
+          import json
+          import zipfile
+
           target = "${{ matrix.target }}"
           archive = Path(f"build/host/NEXUS-LAB-Host-{target}-x86_64.zip")
+          if not archive.is_file():
+              raise SystemExit(f"Expected package was not created: {archive}")
+
+          prefix = "NEXUS-LAB-Host/"
           with zipfile.ZipFile(archive) as z:
               bad = z.testzip()
               if bad:
-                  raise SystemExit(f"ZIP integrity error: {bad}")
+                  raise SystemExit(f"ZIP CRC/integrity error: {bad}")
+
+              names = set(z.namelist())
+              required = {
+                  prefix + "host-defaults.json",
+                  prefix + "server/.runtime-root",
+                  prefix + "runtime/host-runtime-manifest.json",
+                  prefix + "scripts/install_nexus_host_linux.sh",
+                  prefix + "scripts/install_nexus_host_windows.bat",
+                  prefix + "scripts/install_nexus_host_windows.ps1",
+              }
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit("Package is missing required files: " + ", ".join(missing))
+
+              defaults = json.loads(z.read(prefix + "host-defaults.json"))
+              if defaults.get("delivery_mode") != "github-pages":
+                  raise SystemExit(f"Unexpected delivery mode: {defaults.get('delivery_mode')!r}")
+              if defaults.get("website_url") != "https://kzlca.github.io/nexus-lab/":
+                  raise SystemExit(f"Unexpected default game URL: {defaults.get('website_url')!r}")
+
+              manifest = json.loads(z.read(prefix + "runtime/host-runtime-manifest.json"))
+              if manifest.get("target") != target or manifest.get("architecture") != "x86_64":
+                  raise SystemExit(
+                      "Runtime manifest target mismatch: "
+                      f"{manifest.get('target')}/{manifest.get('architecture')}"
+                  )
+
+              suffix = ".exe" if target == "windows" else ""
+              for role, expected_name in (
+                  ("gui", "nexus-host-app" + suffix),
+                  ("engine", "nexus-host-runtime" + suffix),
+              ):
+                  record = manifest.get("components", {}).get(role, {})
+                  relative = PurePosixPath(str(record.get("path", "")))
+                  if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                      raise SystemExit(f"Unsafe or missing {role} manifest path: {relative}")
+                  if relative.name != expected_name:
+                      raise SystemExit(f"Unexpected {role} executable name: {relative.name}")
+                  member = prefix + "runtime/" + relative.as_posix()
+                  if member not in names:
+                      raise SystemExit(f"Manifest {role} binary is absent from ZIP: {member}")
+                  actual = hashlib.sha256(z.read(member)).hexdigest()
+                  if actual != str(record.get("sha256", "")).lower():
+                      raise SystemExit(f"Manifest SHA-256 mismatch for {role}: {member}")
+
+              forbidden_suffixes = {".key", ".p12", ".pfx", ".sqlite", ".sqlite3", ".db", ".token"}
+              forbidden_names = {".env", "worker.json", "nexus.sqlite3"}
+              private = []
+              game_exports = []
+              for name in names:
+                  path = PurePosixPath(name)
+                  if path.name.lower() in forbidden_names or path.suffix.lower() in forbidden_suffixes:
+                      private.append(name)
+                  if path.suffix.lower() in {".wasm", ".pck"} or "/build/web/" in ("/" + name):
+                      game_exports.append(name)
+              if private:
+                  raise SystemExit("Potential private-data files in package: " + ", ".join(sorted(private)))
+              if game_exports:
+                  raise SystemExit("GitHub Pages Host App must not bundle the game export: " + ", ".join(sorted(game_exports)))
+
           digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-          Path(f"build/host/SHA256SUMS-{target}.txt").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
-          print(f"{archive}: {digest}")
+          checksum = Path(f"build/host/SHA256SUMS-{target}.txt")
+          checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+          print(f"PASS: {archive} ({archive.stat().st_size} bytes)")
+          print(f"PASS: target={target}, arch=x86_64, delivery=github-pages")
+          print(f"PASS: runtime GUI/engine manifest paths and SHA-256 digests")
+          print("PASS: no obvious private-data files or bundled game exports")
+          print(f"SHA256: {digest}")
           PY
 
       - name: Upload package artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NEXUS-LAB-Host-${{ matrix.target }}-x86_64
           path: |
@@ -94,22 +181,28 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/host-v')
     needs: build
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Download Linux and Windows packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: NEXUS-LAB-Host-*-x86_64
           path: release-assets
           merge-multiple: true
 
-      - name: Generate combined SHA-256 list
+      - name: Verify release inputs and generate combined SHA-256 list
+        shell: bash
         run: |
+          set -euo pipefail
+          test -s release-assets/NEXUS-LAB-Host-linux-x86_64.zip
+          test -s release-assets/NEXUS-LAB-Host-windows-x86_64.zip
           cd release-assets
           sha256sum NEXUS-LAB-Host-*-x86_64.zip > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: NEXUS LAB Host ${{ github.ref_name }}
           generate_release_notes: true
