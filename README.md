@@ -6,8 +6,8 @@
 
 A lightweight desktop host for the browser-based shared 3D workspace. Install the Host App on one computer; everyone else joins through a web browser.
 
-[![Play NEXUS LAB](https://img.shields.io/badge/OPEN-NEXUS%20LAB-58BCE9?style=for-the-badge&logo=googlechrome&logoColor=06121b)](https://kzlca.github.io/nexus-lab/play/)
-[![Installation guide](https://img.shields.io/badge/READ-INSTALL%20GUIDE-26394D?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/INSTALLING-NEXUS-LAB-HOST.md)
+<a href="https://kzlca.github.io/nexus-lab/play/"><img src="https://img.shields.io/badge/PLAY_NOW-OPEN_NEXUS_LAB-58BCE9?style=for-the-badge&logo=googlechrome&logoColor=06121b" alt="Play NEXUS LAB" width="310"></a>
+<a href="docs/INSTALLING-NEXUS-LAB-HOST.md"><img src="https://img.shields.io/badge/READ-INSTALL_GUIDE-26394D?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Read the installation guide" width="270"></a>
 
 </div>
 
@@ -19,9 +19,9 @@ Choose the package for the computer that will host the room. These are **64-bit 
 
 <div align="center">
 
-[![Download Linux](https://img.shields.io/badge/DOWNLOAD-LINUX%20x86__64-2E8B57?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/kzlca/nexus-lab-host/actions/runs/49963021082/artifacts/17074661865)
-&nbsp;
-[![Download Windows](https://img.shields.io/badge/DOWNLOAD-WINDOWS%20x86__64-2878C8?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/kzlca/nexus-lab-host/actions/runs/49964797589/artifacts/17075588890)
+<a href="https://github.com/kzlca/nexus-lab-host/actions/runs/49963021082/artifacts/17074661865"><img src="https://img.shields.io/badge/DOWNLOAD-LINUX%20x86__64-2E8B57?style=for-the-badge&logo=linux&logoColor=white" alt="Download NEXUS LAB Host for Linux 64-bit" width="300"></a>
+&nbsp;&nbsp;
+<a href="https://github.com/kzlca/nexus-lab-host/actions/runs/49964797589/artifacts/17075588890"><img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS%20x86__64-2878C8?style=for-the-badge&logo=windows&logoColor=white" alt="Download NEXUS LAB Host for Windows 64-bit" width="300"></a>
 
 </div>
 
@@ -126,7 +126,7 @@ The Host App keeps its configuration, room state and TLS identity in the current
 
 **Ready to explore?**
 
-[![Play NEXUS LAB](https://img.shields.io/badge/PLAY%20NOW-OPEN%20THE%20WORKSPACE-58BCE9?style=for-the-badge)](https://kzlca.github.io/nexus-lab/play/)
-[![Install Host App](https://img.shields.io/badge/HOST%20A%20ROOM-DOWNLOAD%20THE%20APP-26394D?style=for-the-badge)](docs/INSTALLING-NEXUS-LAB-HOST.md)
+<a href="https://kzlca.github.io/nexus-lab/play/"><img src="https://img.shields.io/badge/PLAY_NOW-OPEN_THE_WORKSPACE-58BCE9?style=for-the-badge" alt="Play NEXUS LAB" width="320"></a>
+<a href="docs/INSTALLING-NEXUS-LAB-HOST.md"><img src="https://img.shields.io/badge/HOST_A_ROOM-DOWNLOAD_THE_APP-26394D?style=for-the-badge" alt="Install the NEXUS LAB Host App" width="300"></a>
 
 </div>
