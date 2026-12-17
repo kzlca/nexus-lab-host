@@ -2,16 +2,22 @@
 
 Standalone host software for running a **private NEXUS LAB multiplayer room** on a computer in your local network. The browser game remains at <https://kzlca.github.io/nexus-lab/play/>; this repository contains only the host application, its source, tests, packaging tools, and documentation.
 
-## Downloads
+## Download and install
 
-Download the matching `NEXUS-LAB-Host-<platform>-x86_64.zip` from the project's **GitHub Releases**. Verify its SHA-256 against the matching platform checksum file (`SHA256SUMS-linux.txt` or `SHA256SUMS-windows.txt`) attached to the same release.
+Download the matching standalone ZIP from the project's **GitHub Releases**:
 
-- **Linux x86_64:** extract the ZIP and run `scripts/install_nexus_host_linux.sh`; then open **NEXUS LAB Host** from the application menu.
-- **Windows x86_64:** extract the ZIP and run `scripts\install_nexus_host_windows.bat`; then open **NEXUS LAB Host** from the Start Menu. Approve the private-network firewall rule if Windows asks.
-- **macOS:** no native macOS binary is currently published. Use the source-launch instructions below. This mode is community/source mode and has not yet been validated on a Mac.
+- **Linux x86_64:** `NEXUS-LAB-Host-linux-x86_64.zip`
+- **Windows x86_64:** `NEXUS-LAB-Host-windows-x86_64.zip`
+
+Download the matching checksum file from the same release and verify the ZIP before installing. Choose the ready-to-run ZIP under **Release assets**; do not download GitHub's **Source code** archive by mistake.
+
+- **Linux:** extract the ZIP, open a terminal in the extracted `NEXUS-LAB-Host` folder, and run `bash scripts/install_nexus_host_linux.sh`. Launch **NEXUS LAB Host** from your application menu. No `sudo`, Python, pip, Tkinter or OpenSSL installation is required.
+- **Windows:** extract the ZIP, open the extracted `NEXUS-LAB-Host\\scripts` folder, and double-click `install_nexus_host_windows.bat`. Launch **NEXUS LAB Host** from the Start menu. No Python installation is required; allow firewall access on **Private networks only** if prompted.
+- **macOS:** no native macOS binary is currently published.
+
+**New users:** follow the complete [step-by-step installation guide](docs/INSTALLING-NEXUS-LAB-HOST.md), including first launch, guest certificate setup, network permissions, upgrades and safe uninstall.
 
 The standalone Linux/Windows packages bundle the Python runtime and server dependencies. They do not contain the browser game, a Godot game export, user databases, TLS private keys, configuration, `.env` files, or session data.
-
 ## What the Host App does
 
 The Host App starts the LAN certificate setup endpoint, HTTPS coordinator, local host worker, and loopback Host Companion. Guests open the browser game and connect to the host computer's private IPv4 address. GitHub Pages serves the static game files; it does **not** host the live room coordinator.
@@ -27,11 +33,11 @@ This is LAN/private-network hosting, not public matchmaking:
 
 ## Quick start: host computer
 
-1. Download and extract the Host App ZIP for the host operating system.
-2. Install/launch it using the platform instructions above.
+1. Download the matching release ZIP, verify its checksum, and follow the [complete installation guide](docs/INSTALLING-NEXUS-LAB-HOST.md).
+2. Launch **NEXUS LAB Host** from the application menu (Linux) or Start menu (Windows).
 3. Confirm the website address is `https://kzlca.github.io/nexus-lab/`.
 4. Press **Start Hosting** and wait for **READY**.
-5. Use the certificate setup URL shown by the Host App on every guest device. Compare the certificate SHA-256 fingerprint shown by the page with the fingerprint shown in the Host App before trusting it.
+5. Share the Certificate Setup URL and host's private LAN IPv4 address with guests. Before they trust the public CA certificate, compare the SHA-256 fingerprint shown by the page with the fingerprint shown in the Host App.
 6. Keep the Host App open while players are connected.
 
 ## Quick start: guest computer
