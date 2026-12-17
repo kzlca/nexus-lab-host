@@ -6,9 +6,9 @@ The standalone Host App is a separate host-only application. It starts the LAN c
 
 ## Host
 
-1. Download the ZIP for the host computer's operating system and extract it.
-2. Run `scripts/install_nexus_host_linux.sh` (Linux) or `scripts\\install_nexus_host_windows.bat` (Windows).
-3. Open **NEXUS LAB Host** from the application menu / Start Menu.
+1. Download the matching standalone release ZIP, verify its checksum, and extract it.
+2. Follow the [complete installation guide](INSTALLING-NEXUS-LAB-HOST.md) to run the Linux installer or Windows installer batch file.
+3. Open **NEXUS LAB Host** from the application menu (Linux) or Start menu (Windows).
 4. Confirm the configured website URL. The published website default is `https://kzlca.github.io/nexus-lab/`.
 5. Click **Start Hosting** and wait until the status is **READY**. Keep the Host App open while the room runs.
 6. Open a certificate setup URL displayed by the app on every guest device. Compare its SHA-256 fingerprint with the fingerprint shown by the Host App. Install the public CA as a trusted root. Firefox users must import it under Settings → Privacy & Security → Certificates → View Certificates → Authorities and enable trust to identify websites.
