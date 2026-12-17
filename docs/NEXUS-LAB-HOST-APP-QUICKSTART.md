@@ -40,7 +40,10 @@ cd /path/to/nexus-lab
 python3 -m venv .venv-host-build
 . .venv-host-build/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r server/requirements.lock -r packaging/requirements-build.txt
+# requirements.lock is hash-locked; install it in a separate transaction.
+python -m pip install --require-hashes -r server/requirements.lock
+# Install the pinned PyInstaller/cryptography build tools separately.
+python -m pip install -r packaging/requirements-build.txt
 python scripts/build_nexus_host_runtime.py --target linux
 python scripts/build_nexus_host_bundle.py --target linux \
   --website-url 'https://kzlca.github.io/nexus-lab/'
