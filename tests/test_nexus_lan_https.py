@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import ssl
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,7 +26,25 @@ class LanCertificateTests(unittest.TestCase):
             ca_bytes = first.ca_certificate.read_bytes()
             ca_key_bytes = first.ca_private_key.read_bytes()
             first_leaf_bytes = first.server_certificate.read_bytes()
-            self.assertEqual(first.ca_private_key.stat().st_mode & 0o777, 0o600)
+            if os.name == "posix":
+                self.assertEqual(first.ca_private_key.stat().st_mode & 0o777, 0o600)
+            elif os.name == "nt":
+                # Windows chmod does not expose POSIX permission bits. The key is
+                # created below the current user's private temp/AppData directory;
+                # verify that its inherited DACL does not grant broad local access.
+                acl = subprocess.run(
+                    ["icacls", str(first.ca_private_key)],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                acl_entries = acl.stdout.splitlines()[1:]
+                broad_principals = ("everyone:", "authenticated users:", "builtin\\users:")
+                exposed = [
+                    entry for entry in acl_entries
+                    if any(principal in entry.casefold() for principal in broad_principals)
+                ]
+                self.assertFalse(exposed, "CA private key ACL grants broad access: " + "\\n".join(exposed))
             self.assertEqual(first.fingerprint_sha256, first.fingerprint_sha256.upper())
 
             second = ensure_tls_material(directory, ["192.168.10.8", "10.20.30.40"])
