@@ -1,23 +1,27 @@
 # NEXUS LAB Host App — Installation Guide
 
-This guide is for people who downloaded a **standalone release ZIP**. It covers first-time installation, first launch, guest connection, upgrades and removal.
+This guide is for people installing the **standalone NEXUS LAB Host App** on Linux or Windows. It covers download verification, installation, first launch, guest connection, upgrades and removal.
 
-> **Choose the correct download.** Linux users need `NEXUS-LAB-Host-linux-x86_64.zip`; Windows users need `NEXUS-LAB-Host-windows-x86_64.zip`. Do not download the GitHub **Source code** archive. It is not the ready-to-run application. There is currently no native macOS package.
+The Host App is installed only on the computer that hosts a room. Guests join through a browser and do not install the Host App.
+
+> **Choose the correct 64-bit x86_64 build.** Linux users need the Linux package; Windows users need the Windows package. There is currently no native macOS package. Do not download GitHub's **Source code** archive.
 
 The standalone package includes the application runtime and its dependencies. You do not need to install Python, pip, Tkinter/Tcl or OpenSSL.
 
 ## 1. Download and verify the package
 
-1. Open the project's GitHub **Releases** page.
-2. In the release **Assets** list, download the ZIP matching your operating system and CPU architecture (x86_64 / 64-bit).
-3. Download the matching checksum file from the same release:
-   - Linux: `SHA256SUMS-linux.txt`
-   - Windows: `SHA256SUMS-windows.txt`
-4. Keep the ZIP and checksum file together until you have verified the download.
+1. Open the [NEXUS LAB Host App repository](https://github.com/kzlca/nexus-lab-host).
+2. In the README's **Download NEXUS LAB Host** section, click the download for your operating system:
+   - [Download Linux x86_64](https://github.com/kzlca/nexus-lab-host/actions/runs/49963021082/artifacts/17074661865)
+   - [Download Windows x86_64](https://github.com/kzlca/nexus-lab-host/actions/runs/49964797589/artifacts/17075588890)
+3. Your download is a GitHub artifact ZIP. Extract that ZIP first. Inside it are the actual Host App ZIP and the matching checksum file.
+4. Verify the **inner Host App ZIP** using the checksum file before extracting or installing it.
+
+These are temporary preview downloads and currently expire on **January 16, 2027**. The download links will be replaced by permanent GitHub Release assets after final acceptance testing.
 
 ### Verify on Linux
 
-Open a terminal in the folder containing both downloaded files and run:
+Open a terminal in the folder containing the inner Host App ZIP and `SHA256SUMS-linux.txt`, then run:
 
 ```bash
 sha256sum -c SHA256SUMS-linux.txt
@@ -27,7 +31,7 @@ The result should say `NEXUS-LAB-Host-linux-x86_64.zip: OK`. Do not install the 
 
 ### Verify on Windows
 
-Open PowerShell in the folder containing both downloaded files and run:
+Open PowerShell in the folder containing the inner Host App ZIP and `SHA256SUMS-windows.txt`, then run:
 
 ```powershell
 (Get-FileHash .\NEXUS-LAB-Host-windows-x86_64.zip -Algorithm SHA256).Hash
