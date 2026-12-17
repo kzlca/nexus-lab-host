@@ -24,18 +24,11 @@ concurrency:
 jobs:
   build:
     name: Build ${{ matrix.target }} x86_64
-    if: ${{ inputs.build_target == 'all' || inputs.build_target == matrix.target }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # Build on the older supported Ubuntu baseline so the Linux bundle
-          # has a broader glibc compatibility range than an Ubuntu 24.04 build.
-          - target: linux
-            os: ubuntu-22.04
-          - target: windows
-            os: windows-2022
-    runs-on: ${{ matrix.os }}
+        target: ${{ fromJSON(inputs.build_target == 'all' && '["linux", "windows"]' || format('["{0}"]', inputs.build_target)) }}
+    runs-on: ${{ matrix.target == 'windows' && 'windows-2022' || 'ubuntu-22.04' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
