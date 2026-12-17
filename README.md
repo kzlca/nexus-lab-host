@@ -12,7 +12,7 @@ Download the matching standalone ZIP from the project's **GitHub Releases**:
 Download the matching checksum file from the same release and verify the ZIP before installing. Choose the ready-to-run ZIP under **Release assets**; do not download GitHub's **Source code** archive by mistake.
 
 - **Linux:** extract the ZIP, open a terminal in the extracted `NEXUS-LAB-Host` folder, and run `bash scripts/install_nexus_host_linux.sh`. Launch **NEXUS LAB Host** from your application menu. No `sudo`, Python, pip, Tkinter or OpenSSL installation is required.
-- **Windows:** extract the ZIP, open the extracted `NEXUS-LAB-Host\\scripts` folder, and double-click `install_nexus_host_windows.bat`. Launch **NEXUS LAB Host** from the Start menu. No Python installation is required; allow firewall access on **Private networks only** if prompted.
+- **Windows:** extract the ZIP, open the extracted `NEXUS-LAB-Host` folder and its `scripts` subfolder, then double-click `install_nexus_host_windows.bat`. Launch **NEXUS LAB Host** from the Start menu. No Python installation is required; allow firewall access on **Private networks only** if prompted.
 - **macOS:** no native macOS binary is currently published.
 
 **New users:** follow the complete [step-by-step installation guide](docs/INSTALLING-NEXUS-LAB-HOST.md), including first launch, guest certificate setup, network permissions, upgrades and safe uninstall.
