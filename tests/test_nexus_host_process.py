@@ -18,7 +18,7 @@ class PackagedProcessTests(unittest.TestCase):
     def test_source_mode_keeps_python_script_launch(self):
         with patch.dict(os.environ, {}, clear=True):
             command = component_command("web-server", Path("/kit/scripts/serve_godot_web.py"), ["--bootstrap-only"])
-        self.assertEqual(command[1:3], ["-u", "/kit/scripts/serve_godot_web.py"])
+        self.assertEqual(command[1:3], ["-u", str(Path("/kit/scripts/serve_godot_web.py"))])
         self.assertEqual(command[-1], "--bootstrap-only")
 
     def test_packaged_mode_launches_shared_runtime_component(self):
@@ -116,7 +116,7 @@ class PackagedProcessTests(unittest.TestCase):
             controller.paths = {"data": data, "config": config, "state": state}
             with patch.dict(os.environ, {"NEXUS_PACKAGED_RUNTIME": "1"}, clear=True):
                 env = controller._runtime_env()
-            expected_runtime = root / "runtime" / "engine"
+            expected_runtime = root.resolve() / "runtime" / "engine"
             self.assertEqual(env["NEXUS_INSTALL_DIR"], str(root.resolve()))
             self.assertEqual(env["NEXUS_RUNTIME_DIR"], str(expected_runtime))
             self.assertEqual(
@@ -140,7 +140,13 @@ class PackagedProcessTests(unittest.TestCase):
             for path in (app_binary, engine_binary, icon, marker):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"package-fixture")
-            with patch.dict(os.environ, {"NEXUS_PACKAGED_RUNTIME": "1"}, clear=True):
+            test_env = {"NEXUS_PACKAGED_RUNTIME": "1"}
+            if os.name == "nt":
+                # A real Windows process always has these per-user app-data paths.
+                # Keep the test isolated without removing the variables app_paths needs.
+                test_env["LOCALAPPDATA"] = str(Path(temp) / "local-app-data")
+                test_env["APPDATA"] = str(Path(temp) / "roaming-app-data")
+            with patch.dict(os.environ, test_env, clear=True):
                 HostController(root)._validate_bundle()
                 marker.unlink()
                 with self.assertRaisesRegex(RuntimeError, "package is incomplete"):
