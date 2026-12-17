@@ -201,8 +201,12 @@ def lan_website_urls(page_url: str) -> list[str]:
 
 def app_paths() -> dict[str, Path]:
     if os.name == "nt":
-        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "NEXUS LAB" / "Host App"
-        config = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "NEXUS LAB" / "Host App"
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        roaming_app_data = os.environ.get("APPDATA")
+        base_root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
+        config_root = Path(roaming_app_data) if roaming_app_data else Path.home() / "AppData" / "Roaming"
+        base = base_root / "NEXUS LAB" / "Host App"
+        config = config_root / "NEXUS LAB" / "Host App"
     else:
         data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
         state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
