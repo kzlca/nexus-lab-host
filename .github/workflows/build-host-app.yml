@@ -3,6 +3,16 @@ name: Build NEXUS LAB Host App (manual)
 # One manual run builds both packages. Releases are created manually after both have been tested.
 on:
   workflow_dispatch:
+    inputs:
+      build_target:
+        description: Build both packages or only one platform
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - linux
+          - windows
 
 permissions:
   contents: read
@@ -14,6 +24,7 @@ concurrency:
 jobs:
   build:
     name: Build ${{ matrix.target }} x86_64
+    if: ${{ inputs.build_target == 'all' || inputs.build_target == matrix.target }}
     strategy:
       fail-fast: false
       matrix:
