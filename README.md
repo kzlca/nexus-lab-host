@@ -73,7 +73,7 @@ No `sudo`, Python, pip, Tkinter or OpenSSL installation is required.
 
    with the hash in `SHA256SUMS-windows.txt`.
 
-5. Open the extracted `NEXUS-LAB-Host\\scripts` folder and double-click `install_nexus_host_windows.bat`.
+5. Open the extracted `NEXUS-LAB-Host\scripts` folder and double-click `install_nexus_host_windows.bat`.
 6. Launch **NEXUS LAB Host** from the Windows Start menu.
 7. When Windows Firewall asks, allow access on **Private networks only**.
 
@@ -81,7 +81,7 @@ No Python installation is required.
 
 </details>
 
-[**Open the complete installation guide →**](docs/INSTALLING-NEXUS-LAB-HOST.md) — includes screenshots-free step-by-step instructions, first launch, guest certificate setup, upgrades, safe uninstall and troubleshooting.
+[**Open the complete installation guide →**](docs/INSTALLING-NEXUS-LAB-HOST.md) — includes step-by-step instructions for first launch, guest certificate setup, upgrades, safe uninstall and troubleshooting.
 
 ## How it works
 
