@@ -38,13 +38,13 @@ class LanCertificateTests(unittest.TestCase):
                     text=True,
                     check=True,
                 )
-                acl_entries = acl.stdout.splitlines()[1:]
+                acl_text = acl.stdout.casefold()
                 broad_principals = ("everyone:", "authenticated users:", "builtin\\users:")
-                exposed = [
-                    entry for entry in acl_entries
-                    if any(principal in entry.casefold() for principal in broad_principals)
-                ]
-                self.assertFalse(exposed, "CA private key ACL grants broad access: " + "\\n".join(exposed))
+                exposed = [principal for principal in broad_principals if principal in acl_text]
+                self.assertFalse(
+                    exposed,
+                    "CA private key ACL grants broad access: " + ", ".join(exposed),
+                )
             self.assertEqual(first.fingerprint_sha256, first.fingerprint_sha256.upper())
 
             second = ensure_tls_material(directory, ["192.168.10.8", "10.20.30.40"])
