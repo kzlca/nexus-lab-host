@@ -1,0 +1,43 @@
+# Python environments and generated files
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frozen builds and archives
+build/
+dist/
+*.spec
+*.zip
+
+# Local configuration, credentials, databases, logs and sessions
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+*.token
+worker.json
+host-config.json
+host-defaults.local.json
+**/tls/
+**/sessions/
+**/database/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

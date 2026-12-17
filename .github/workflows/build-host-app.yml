@@ -1,0 +1,119 @@
+name: Build NEXUS LAB Host App
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "host-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }} x86_64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            os: ubuntu-24.04
+          - target: windows
+            os: windows-2022
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            server/requirements.lock
+            packaging/requirements-build.txt
+
+      - name: Install build and test dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r server/requirements.lock -r packaging/requirements-build.txt pytest==8.4.2
+
+      - name: Run Host App tests
+        shell: bash
+        run: |
+          python -m pytest -q \
+            tests/test_nexus_host_companion_packaged.py \
+            tests/test_nexus_web_host_companion.py \
+            tests/test_nexus_host_app.py \
+            tests/test_nexus_host_process.py \
+            tests/test_nexus_lan_https.py \
+            tests/test_build_nexus_host_bundle.py
+
+      - name: Build frozen runtime
+        shell: bash
+        run: python scripts/build_nexus_host_runtime.py --target "${{ matrix.target }}"
+
+      - name: Build standalone Host App ZIP
+        shell: bash
+        run: |
+          python scripts/build_nexus_host_bundle.py \
+            --target "${{ matrix.target }}" \
+            --website-url 'https://kzlca.github.io/nexus-lab/'
+
+      - name: Verify ZIP and write checksum
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile
+          target = "${{ matrix.target }}"
+          archive = Path(f"build/host/NEXUS-LAB-Host-{target}-x86_64.zip")
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity error: {bad}")
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          Path(f"build/host/SHA256SUMS-{target}.txt").write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+          print(f"{archive}: {digest}")
+          PY
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-LAB-Host-${{ matrix.target }}-x86_64
+          path: |
+            build/host/NEXUS-LAB-Host-${{ matrix.target }}-x86_64.zip
+            build/host/SHA256SUMS-${{ matrix.target }}.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/host-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Linux and Windows packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: NEXUS-LAB-Host-*-x86_64
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate combined SHA-256 list
+        run: |
+          cd release-assets
+          sha256sum NEXUS-LAB-Host-*-x86_64.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NEXUS LAB Host ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release-assets/NEXUS-LAB-Host-linux-x86_64.zip
+            release-assets/NEXUS-LAB-Host-windows-x86_64.zip
+            release-assets/SHA256SUMS.txt

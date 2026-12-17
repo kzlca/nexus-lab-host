@@ -1,0 +1,10 @@
+NEXUS LAB HOST APP — SOURCE EXPORT
+
+This directory was assembled from an allowlist of Host App sources,
+packaging files, focused tests, documentation and the MIT license.
+It intentionally excludes the Godot game project, build outputs,
+virtual environments, databases, .env files, TLS credentials,
+user configuration, session data and unrelated Agent Shadi assets.
+
+Supported frozen targets: Linux x86_64 and Windows x86_64.
+macOS: source-launch instructions only; no native binary is claimed.
