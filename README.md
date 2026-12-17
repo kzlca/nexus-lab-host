@@ -4,7 +4,7 @@ Standalone host software for running a **private NEXUS LAB multiplayer room** on
 
 ## Downloads
 
-Download the matching `NEXUS-LAB-Host-<platform>-x86_64.zip` from the project's **GitHub Releases**. Verify its SHA-256 against `SHA256SUMS.txt` attached to the same release.
+Download the matching `NEXUS-LAB-Host-<platform>-x86_64.zip` from the project's **GitHub Releases**. Verify its SHA-256 against the matching platform checksum file (`SHA256SUMS-linux.txt` or `SHA256SUMS-windows.txt`) attached to the same release.
 
 - **Linux x86_64:** extract the ZIP and run `scripts/install_nexus_host_linux.sh`; then open **NEXUS LAB Host** from the application menu.
 - **Windows x86_64:** extract the ZIP and run `scripts\install_nexus_host_windows.bat`; then open **NEXUS LAB Host** from the Start Menu. Approve the private-network firewall rule if Windows asks.
@@ -149,9 +149,19 @@ Install and test the Windows package on a real Windows computer before publishin
 
 The current frozen package builder targets Linux and Windows only. macOS users can run the open source Host App using the source instructions above. A native macOS `.app`/`.dmg` requires a separate macOS build and acceptance test; this project does not claim that a macOS binary is available.
 
-## CI and GitHub Releases
+## Build artifacts and GitHub Releases
 
-The workflow at `.github/workflows/build-host-app.yml` builds Linux and Windows packages on native GitHub-hosted runners. Run it manually to inspect build artifacts, or push a tag named `host-vX.Y.Z` to build both packages and create a GitHub Release with ZIPs and SHA-256 checksums.
+The Actions workflow is **manual-only**. One run builds Linux and Windows packages in parallel on their native GitHub-hosted runners. It runs the Host App tests before compiling, verifies the ZIP contents and runtime manifest, rejects obvious private-data/game-export files, and writes a SHA-256 checksum for each platform.
+
+The workflow deliberately does **not** create a GitHub Release or rebuild packages when a version tag is pushed. This lets you test both exact artifacts before publishing them and avoids spending a second Actions run for the same binaries.
+
+1. Open **Actions → Build NEXUS LAB Host App (manual) → Run workflow** and select `main`.
+2. Wait for both Linux and Windows jobs to finish successfully.
+3. Download both artifacts from the workflow run summary. Each artifact contains the platform ZIP and its checksum file.
+4. Extract the artifacts, verify the checksums, and test installation, Start Hosting, LAN guest joining, screen sharing and clean shutdown on both operating systems.
+5. After both packages pass acceptance testing, create a GitHub Release manually and attach the two Host App ZIPs plus `SHA256SUMS-linux.txt` and `SHA256SUMS-windows.txt`.
+
+GitHub Actions artifacts expire after 30 days by default in this workflow. Save the downloaded packages and checksums locally before they expire.
 
 ## Security and privacy
 
