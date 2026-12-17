@@ -68,7 +68,7 @@ No `sudo`, Python, pip, Tkinter or OpenSSL installation is required.
 4. Verify the application ZIP using the included `SHA256SUMS-windows.txt` file. In PowerShell, compare the result of:
 
    ```powershell
-   (Get-FileHash .\\NEXUS-LAB-Host-windows-x86_64.zip -Algorithm SHA256).Hash
+   (Get-FileHash .\NEXUS-LAB-Host-windows-x86_64.zip -Algorithm SHA256).Hash
    ```
 
    with the hash in `SHA256SUMS-windows.txt`.
